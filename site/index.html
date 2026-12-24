@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>지방이전 입법동향</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#172f46;font:15px/1.6 "Malgun Gothic",sans-serif;word-break:keep-all}header{background:#102c43;color:white;padding:28px 0 48px}main,section{width:min(1080px,92%);margin:auto}main{margin-top:-25px}h1{font-size:32px;letter-spacing:-1.5px;margin:16px 0 2px}strong{color:#79e3d0;letter-spacing:2px;font-size:12px}small{font-size:13px;color:#577084}header small{color:#c1d4e5}a{color:#126762;text-decoration:none}a:hover{text-decoration:underline}button,input,select{background:white;color:inherit;border:1px solid #d8e0e7;padding:10px 14px;border-radius:8px;font:inherit;max-width:100%}button{cursor:pointer}button.on{background:#116960;color:white;border-color:#116960}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,aside,details{background:white;border:1px solid #dfe6ed;border-radius:12px;padding:18px}article b{display:block;font-size:25px;margin:5px 0}article a{float:right;font-size:13px}p{background:#fff4df;color:#804711;padding:12px 16px;border-radius:8px;font-size:14px}nav,footer{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 12px}input{flex:1;min-width:150px}aside{padding:0 18px}div.row{display:grid;grid-template-columns:115px 1fr 135px;align-items:center;gap:10px;padding:16px 0;border-bottom:1px solid #edf1f5}div.row:last-child{border:none}.row a{font-weight:bold;color:#18364e}.row span{font-size:13px;color:#11746a}summary{cursor:pointer}details{margin:16px 0}footer{gap:18px;font-size:14px;margin-bottom:40px}#empty{padding:38px;text-align:center}#reload{float:right;background:#203f56;color:white;border-color:#547185;font-size:13px}
+@media(max-width:680px){#cards{grid-template-columns:1fr;gap:6px}article{padding:10px}article b{display:inline;font-size:16px;margin:0 10px}div.row{grid-template-columns:1fr;gap:3px}h1{font-size:26px}nav>*{font-size:13px}input{flex-basis:100%}}
+</style>
+<header><section><button id="reload" onclick="location.reload()">화면 새로고침 ↻</button><strong>LEGISLATION WATCH</strong><h1>지방이전 입법동향</h1><small id="stamp">수집 데이터 확인 필요</small></section></header>
+<main><div id="cards"></div><p id="warn">수집 데이터를 불러오지 못했습니다. 아래 공식 사이트에서 확인하세요.</p>
+<nav><button id="matches">관심 이력</button><button id="all">이번 수집</button><select id="source" aria-label="출처"><option value="">모든 출처</option></select><input id="q" placeholder="제목 검색" aria-label="제목 검색"><button id="csv">CSV 저장 ↓</button></nav>
+<aside id="rows"></aside><details><summary>감시 키워드와 확인 범위</summary><div id="keys"></div>띄어쓰기를 제외한 제목을 비교합니다. 관심 이력에는 최초 포착 시각을 표시합니다. 국회 심사 경과와 부칙·첨부파일은 원문에서 확인하세요.</details>
+<footer><a href="https://www.law.go.kr/법령/한국교직원공제회법/제3조">공제회법 제3조 ↗</a><a href="https://www.law.go.kr/법령/지방자치분권및균형성장에관한특별법시행령/제25조">균형성장특별법 시행령 제25조 ↗</a><a href="https://likms.assembly.go.kr/bill/main.do">국회 의안정보 ↗</a><a href="https://opinion.lawmaking.go.kr/">국민참여입법센터 ↗</a></footer></main>
+<script src="data.js"></script><script>
+const $=id=>document.getElementById(id),d=window.snapshot
+function add(parent,tag,text,href){const el=document.createElement(tag);el.textContent=text;if(href){el.href=href;el.target='_blank';el.rel='noopener'}parent.append(el);return el}
+if(d){
+let hist=!!d.history.length,shown=[]
+$('stamp').textContent='수집 시도 '+d.now.slice(0,16).replace('T',' ')+' KST · 국민참여입법센터 및 연동 자료'
+d.status.forEach(([name,n,mode,link],i)=>{const c=add($('cards'),'article','');add(c,'a','목록 ↗',link);add(c,'span',name);add(c,'b',n?n+'건':'확인 필요');add(c,'small',mode);add($('source'),'option',name).value=i})
+$('keys').textContent=d.keys.join(' · ')
+function warn(){$('warn').textContent=(Date.now()-Date.parse(d.now)>5400000?'최근 90분 이내 갱신 기록이 없습니다. ':'')+(d.status.some(x=>!x[1])?'일부 출처 수집 실패. ':'')+'공개 목록 일부만 확인합니다. 검색 결과가 없어도 관련 법안이 있을 수 있습니다.'}
+warn();setInterval(warn,60000)
+function draw(){
+$('matches').className=hist?'on':'';$('all').className=hist?'':'on'
+const norm=t=>t.replace(/\s/g,'')
+shown=(hist?d.history:d.feed).filter(([i,t])=>(!$('source').value||i==$('source').value)&&norm(t).includes(norm($('q').value)))
+$('rows').replaceChildren()
+if(!shown.length)add($('rows'),'div',hist?'조건에 맞는 관심 이력이 없습니다.':'표시할 수집 항목이 없습니다.').id='empty'
+for(const [i,t,u,date,h,time] of shown){const r=add($('rows'),'div','');r.className='row';add(r,'span',d.status[i][0]);add(r,'a',t+' ↗',u);add(r,'small',hist?time.slice(0,16).replace('T',' '):h.join(', ')||date||'제목 일치 없음')}
+}
+$('q').oninput=$('source').onchange=draw;$('matches').onclick=()=>{hist=true;draw()};$('all').onclick=()=>{hist=false;draw()};draw()
+$('csv').onclick=()=>{const lines=[['출처','제목','원문','제안일','키워드',hist?'최초 포착':'수집 시각'],...shown.map(([i,t,u,a,h,b])=>[d.status[i][0],t,u,a,h.join(' '),b])];const s=lines.map(r=>r.map(v=>'"'+String(v).replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv'}));a.download='입법동향.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+}
+</script></html>
